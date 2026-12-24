@@ -1,4 +1,5 @@
-from app.db import db, utcnow
+import app.db as database
+from app.db import utcnow
 
 PAGE_SIZE = 5
 
