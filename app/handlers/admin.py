@@ -21,21 +21,21 @@ async def start(message: Message):
 @router.message(Command("stats"))
 async def stats(message: Message):
     if not is_admin(message): return
-    users = await db.users.count_documents({})
-    videos = await db.videos.count_documents({})
-    payments = await db.payments.count_documents({})
+    users = await database.db.users.count_documents({})
+    videos = await database.db.videos.count_documents({})
+    payments = await database.db.payments.count_documents({})
     await message.answer(f"Users: {users}\nVideos: {videos}\nPayments: {payments}")
 
 @router.message(Command("users"))
 async def users(message: Message):
     if not is_admin(message): return
-    count = await db.users.count_documents({})
+    count = await database.db.users.count_documents({})
     await message.answer(f"Registered users: {count}")
 
 @router.message(Command("videos"))
 async def videos(message: Message):
     if not is_admin(message): return
-    count = await db.videos.count_documents({})
+    count = await database.db.videos.count_documents({})
     await message.answer(f"Videos: {count}")
 
 @router.message(Command("grant"))
@@ -79,14 +79,14 @@ async def receive_video(message: Message):
 @router.message(F.text)
 async def upload_metadata(message: Message):
     if not is_admin(message) or message.text.startswith("/"): return
-    state = await db.admin_uploads.find_one({"admin_id": message.from_user.id})
+    state = await database.db.admin_uploads.find_one({"admin_id": message.from_user.id})
     if not state:
         return
     if state.get("step") == "title":
-        await db.admin_uploads.update_one({"_id": state["_id"]}, {"$set": {"title": message.text.strip(), "step": "category"}})
+        await database.db.admin_uploads.update_one({"_id": state["_id"]}, {"$set": {"title": message.text.strip(), "step": "category"}})
         await message.answer("Category അയക്കുക.")
     elif state.get("step") == "category":
-        await db.admin_uploads.update_one({"_id": state["_id"]}, {"$set": {"category": message.text.strip(), "step": "tags"}})
+        await database.db.admin_uploads.update_one({"_id": state["_id"]}, {"$set": {"category": message.text.strip(), "step": "tags"}})
         await message.answer("Tags comma-separated ആയി അയക്കുക. ഇല്ലെങ്കിൽ - അയക്കുക.")
     elif state.get("step") == "tags":
         tags = [] if message.text.strip() == "-" else [x.strip() for x in message.text.split(",") if x.strip()]
