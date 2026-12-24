@@ -5,7 +5,6 @@ from app.config import settings
 from app.services.users import ensure_user, can_use, record_action, remaining_actions, has_premium
 from app.services.catalog import search_videos, list_videos, categories, increment_views
 from app.services.payments import activate_stars_payment
-from app.db import db
 
 router = Router()
 
