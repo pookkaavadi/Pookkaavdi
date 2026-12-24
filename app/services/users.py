@@ -4,14 +4,14 @@ from app.db import utcnow
 
 async def ensure_user(tg_user):
     now = utcnow()
-    await db.users.update_one(
+    await database.db.users.update_one(
         {"telegram_id": tg_user.id},
         {"$set": {"username": tg_user.username, "first_name": tg_user.first_name, "updated_at": now},
          "$setOnInsert": {"telegram_id": tg_user.id, "created_at": now, "tier": "free",
                           "free_actions_used": 0, "is_blocked": False}},
         upsert=True,
     )
-    return await db.users.find_one({"telegram_id": tg_user.id})
+    return await database.db.users.find_one({"telegram_id": tg_user.id})
 
 async def has_premium(user):
     if user.get("tier") in ("lifetime", "owner"):
@@ -41,11 +41,11 @@ async def record_action(user_id, action, update_key=None):
     return True
 
 async def grant_access(telegram_id, days=None):
-    user = await db.users.find_one({"telegram_id": telegram_id})
+    user = await database.db.users.find_one({"telegram_id": telegram_id})
     if not user:
         return False
     if days is None:
-        await db.users.update_one({"_id": user["_id"]}, {"$set": {"tier": "lifetime", "premium_until": None}})
+        await database.db.users.update_one({"_id": user["_id"]}, {"$set": {"tier": "lifetime", "premium_until": None}})
     else:
         base = user.get("premium_until")
         now = utcnow()
@@ -56,7 +56,7 @@ async def grant_access(telegram_id, days=None):
     return True
 
 async def revoke_access(telegram_id):
-    return await db.users.update_one({"telegram_id": telegram_id},
+    return await database.db.users.update_one({"telegram_id": telegram_id},
         {"$set": {"tier": "free", "premium_until": None}})
 
 async def remaining_actions(user, limit):
