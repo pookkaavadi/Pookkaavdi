@@ -69,7 +69,7 @@ async def revoke(message: Message):
 async def receive_video(message: Message):
     if not is_admin(message): return
     video = message.video
-    await db.admin_uploads.update_one(
+    await database.db.admin_uploads.update_one(
         {"admin_id": message.from_user.id},
         {"$set": {"file_id": video.file_id, "file_unique_id": video.file_unique_id, "step": "title", "updated_at": utcnow()}},
         upsert=True
@@ -91,5 +91,5 @@ async def upload_metadata(message: Message):
     elif state.get("step") == "tags":
         tags = [] if message.text.strip() == "-" else [x.strip() for x in message.text.split(",") if x.strip()]
         inserted = await add_video(state["file_id"], state["file_unique_id"], state["title"], state["category"], tags, message.from_user.id)
-        await db.admin_uploads.delete_one({"_id": state["_id"]})
+        await database.db.admin_uploads.delete_one({"_id": state["_id"]})
         await message.answer("വീഡിയോ ചേർത്തു." if inserted else "Duplicate video; ചേർത്തിട്ടില്ല.")
