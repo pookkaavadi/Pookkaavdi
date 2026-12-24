@@ -3,7 +3,7 @@ import logging
 import uvicorn
 from aiogram import Bot, Dispatcher
 from app.config import settings, validate_settings
-from app.db import connect, close, db
+from app.db import connect, close
 from app.handlers.customer import router as customer_router
 from app.handlers.admin import router as admin_router
 from app.web import app as web_app
