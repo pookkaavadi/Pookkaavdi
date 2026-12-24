@@ -32,12 +32,12 @@ async def record_action(user_id, action, update_key=None):
     if update_key:
         doc["update_key"] = str(update_key)
     try:
-        await db.usage_logs.insert_one(doc)
+        await database.db.usage_logs.insert_one(doc)
     except Exception as exc:
         if "duplicate" in str(exc).lower():
             return False
         raise
-    await db.users.update_one({"_id": user_id}, {"$inc": {"free_actions_used": 1}})
+    await database.db.users.update_one({"_id": user_id}, {"$inc": {"free_actions_used": 1}})
     return True
 
 async def grant_access(telegram_id, days=None):
