@@ -2,7 +2,8 @@ from aiogram import Router, F
 from aiogram.filters import Command
 from aiogram.types import Message
 from app.config import settings
-from app.db import db, utcnow
+import app.db as database
+from app.db import utcnow
 from app.services.users import grant_access, revoke_access
 from app.services.catalog import add_video
 
