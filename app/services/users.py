@@ -51,7 +51,7 @@ async def grant_access(telegram_id, days=None):
         now = utcnow()
         if not base or base < now:
             base = now
-        await db.users.update_one({"_id": user["_id"]},
+        await database.db.users.update_one({"_id": user["_id"]},
             {"$set": {"tier": "premium", "premium_until": base + timedelta(days=days)}})
     return True
 
