@@ -1,5 +1,6 @@
 from datetime import timedelta
-from app.db import db, utcnow
+import app.db as database
+from app.db import utcnow
 
 async def ensure_user(tg_user):
     now = utcnow()
